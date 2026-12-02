@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Flight Leg — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Flight Leg #' ~ item.leg_id if mode == 'edit' else 'Create Flight Leg' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Scheduled Flight *</label>
+      <select name="flight_number" class="form-select" required>
+        {% for s in schedules_list %}
+          <option value="{{ s.flight_number }}" {% if item and item.flight_number == s.flight_number %}selected{% endif %}>
+            {{ s.flight_number }} ({{ s.origin_airport_code }} &rarr; {{ s.destination_airport_code }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Origin Airport *</label>
+      <select name="origin_airport_code" class="form-select" required>
+        {% for a in airports_list %}
+          <option value="{{ a.airport_code }}" {% if item and item.origin_airport_code == a.airport_code %}selected{% endif %}>
+            {{ a.airport_code }} — {{ a.airport_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Destination Airport *</label>
+      <select name="destination_airport_code" class="form-select" required>
+        {% for a in airports_list %}
+          <option value="{{ a.airport_code }}" {% if item and item.destination_airport_code == a.airport_code %}selected{% endif %}>
+            {{ a.airport_code }} — {{ a.airport_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Actual Departure (UTC, optional)</label>
+      <input type="datetime-local" name="actual_departure_utc" class="form-control"
+             value="{{ item.actual_departure_utc|dt_input if item and item.actual_departure_utc is not string else (item.actual_departure_utc if item else '') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Actual Arrival (UTC, optional)</label>
+      <input type="datetime-local" name="actual_arrival_utc" class="form-control"
+             value="{{ item.actual_arrival_utc|dt_input if item and item.actual_arrival_utc is not string else (item.actual_arrival_utc if item else '') }}">
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Flight Leg</button>
+    <a href="{{ url_for('legs') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Flight Cost — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Flight Cost' if mode == 'edit' else 'Create Flight Cost' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Flight Number *</label>
+      {% if mode == 'edit' %}
+        <input name="flight_number" class="form-control" readonly value="{{ item.flight_number }}">
+      {% else %}
+        <select name="flight_number" class="form-select" required>
+          {% for s in schedules_list %}
+            <option value="{{ s.flight_number }}" {% if item and item.flight_number == s.flight_number %}selected{% endif %}>{{ s.flight_number }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Aircraft Type *</label>
+      {% if mode == 'edit' %}
+        <input name="aircraft_type_code" class="form-control" readonly value="{{ item.aircraft_type_code }}">
+      {% else %}
+        <select name="aircraft_type_code" class="form-select" required>
+          {% for c in reference_codes.aircraft_type_code %}
+            <option value="{{ c }}" {% if item and item.aircraft_type_code == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Cost Amount ($) *</label>
+      <input type="number" step="0.01" min="0" name="cost_amount" class="form-control" required value="{{ item.cost_amount if item else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Valid From Date (must exist in calendar_date) *</label>
+      <input type="date" name="valid_from_date" class="form-control" required {% if mode == 'edit' %}readonly{% endif %}
+             value="{{ item.valid_from_date if item else '2026-06-01' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Valid To Date (must exist in calendar_date) *</label>
+      <input type="date" name="valid_to_date" class="form-control" required
+             value="{{ item.valid_to_date if item else '2026-08-31' }}">
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Flight Cost</button>
+    <a href="{{ url_for('costs') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

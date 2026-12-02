@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Payments — HarborWing Air{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Payments</h1>
+  <a href="{{ url_for('payment_new') }}" class="btn btn-primary">+ New Payment</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">
+    <select name="status" class="form-select">
+      <option value="">All Payment Statuses</option>
+      {% for s in reference_codes.payment_status_code %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    {% if status %}<a href="{{ url_for('payments') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Payment ID</th><th>Status</th><th>Date (UTC)</th><th>Amount</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>#{{ r.payment_id }}</td>
+        <td><span class="badge bg-info text-dark">{{ r.payment_status_code }}</span></td>
+        <td>{{ r.payment_date_utc }}</td>
+        <td class="fw-semibold">${{ r.payment_amount }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('payment_edit', payment_id=r.payment_id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{{ url_for('payment_delete', payment_id=r.payment_id) }}" class="d-inline" onsubmit="return confirm('Delete payment #{{ r.payment_id }}?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center text-muted py-4">No payments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

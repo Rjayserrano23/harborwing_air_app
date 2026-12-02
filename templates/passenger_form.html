@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Passenger — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Passenger #' ~ item.passenger_id if mode == 'edit' else 'Create Passenger' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">First Name *</label>
+      <input name="first_name" class="form-control" required value="{{ item.first_name if item else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Second Name</label>
+      <input name="second_name" class="form-control" value="{{ item.second_name or '' if item else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Last Name *</label>
+      <input name="last_name" class="form-control" required value="{{ item.last_name if item else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email Address *</label>
+      <input name="email_address" type="email" class="form-control" required value="{{ item.email_address if item else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Phone Number *</label>
+      <input name="phone_number" class="form-control" required value="{{ item.phone_number if item else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Address Line 1 *</label>
+      <input name="address_line_1" class="form-control" required value="{{ item.address_line_1 if item else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Address Line 2</label>
+      <input name="address_line_2" class="form-control" value="{{ item.address_line_2 or '' if item else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">City *</label>
+      <input name="city" class="form-control" required value="{{ item.city if item else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">State / Province / County</label>
+      <input name="state_province_county" class="form-control" value="{{ item.state_province_county or '' if item else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Country *</label>
+      <input name="country" class="form-control" required value="{{ item.country if item else 'United States' }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label">Other Details</label>
+      <textarea name="other_details" class="form-control" rows="2">{{ item.other_details or '' if item else '' }}</textarea>
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Passenger</button>
+    <a href="{{ url_for('passengers') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

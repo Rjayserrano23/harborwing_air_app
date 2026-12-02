@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Flight Schedules — HarborWing Air{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Flight Schedules</h1>
+  <a href="{{ url_for('schedule_new') }}" class="btn btn-primary">+ New Schedule</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by flight number or airport code...">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('schedules') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Flight #</th><th>Airline</th><th>Aircraft</th><th>Route</th><th>Scheduled Dep (UTC)</th><th>Scheduled Arr (UTC)</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="fw-semibold">{{ r.flight_number }}</td>
+        <td>{{ r.airline_code }}</td>
+        <td>{{ r.usual_aircraft_type_code }}</td>
+        <td>{{ r.origin_airport_code }} &rarr; {{ r.destination_airport_code }}</td>
+        <td>{{ r.scheduled_departure_utc }}</td>
+        <td>{{ r.scheduled_arrival_utc }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('schedule_edit', flight_number=r.flight_number) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{{ url_for('schedule_delete', flight_number=r.flight_number) }}" class="d-inline" onsubmit="return confirm('Delete schedule {{ r.flight_number }}?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No flight schedules found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

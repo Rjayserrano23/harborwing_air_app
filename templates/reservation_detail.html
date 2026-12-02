@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Reservation #{{ res.reservation_id }} — HarborWing Air{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Reservation #{{ res.reservation_id }}</h1>
+    <span class="badge bg-primary">{{ res.reservation_status_code }}</span>
+    <span class="badge bg-secondary">{{ res.ticket_type_code }}</span>
+    <span class="badge bg-info text-dark">{{ res.travel_class_code }}</span>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reservation_edit', reservation_id=res.reservation_id) }}" class="btn btn-outline-primary">Edit Header</a>
+    <form method="post" action="{{ url_for('reservation_delete', reservation_id=res.reservation_id) }}" onsubmit="return confirm('Delete Reservation #{{ res.reservation_id }}?');">
+      <button type="submit" class="btn btn-outline-danger">Delete Reservation</button>
+    </form>
+    <a href="{{ url_for('reservations') }}" class="btn btn-outline-secondary">Back to List</a>
+  </div>
+</div>
+
+<!-- Header Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase">Main Passenger</h2>
+        <p class="fw-semibold mb-1">{{ res.first_name }} {{ res.second_name or '' }} {{ res.last_name }} (#{{ res.main_passenger_id }})</p>
+        <p class="small mb-1">{{ res.email_address }}</p>
+        <p class="small text-muted mb-0">{{ res.phone_number }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase">Booking &amp; Party</h2>
+        <p class="mb-1"><strong>Agent:</strong> {{ res.agent_name or 'Direct Booking' }}</p>
+        <p class="mb-1"><strong>Party Size:</strong> {{ res.party_size }}</p>
+        <p class="small text-muted mb-0"><strong>Created (UTC):</strong> {{ res.created_at_utc }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100 border-success">
+      <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase">Linked Payments Total</h2>
+        <p class="display-6 fw-bold text-success mb-1">${{ '%.2f'|format(total_payments) }}</p>
+        <p class="small text-muted mb-0">{{ linked_payments|length }} linked payment(s), {{ linked_legs|length }} flight leg(s)</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Flight Legs Section -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h2 class="h5 mb-0">Linked Flight Legs</h2>
+  </div>
+  <div class="card-body">
+    <table class="table table-sm align-middle">
+      <thead class="table-light">
+        <tr><th>Leg ID</th><th>Flight #</th><th>Route</th><th>Actual Dep (UTC)</th><th>Actual Arr (UTC)</th><th class="text-end">Unlink</th></tr>
+      </thead>
+      <tbody>
+        {% for l in linked_legs %}
+        <tr>
+          <td>#{{ l.leg_id }}</td>
+          <td>{{ l.flight_number }}</td>
+          <td>{{ l.origin_airport_code }} &rarr; {{ l.destination_airport_code }}</td>
+          <td>{{ l.actual_departure_utc or 'Pending' }}</td>
+          <td>{{ l.actual_arrival_utc or 'Pending' }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('reservation_remove_leg', reservation_id=res.reservation_id, leg_id=l.leg_id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-warning">Remove Link</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted text-center">No flight legs linked yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <form method="post" action="{{ url_for('reservation_add_leg', reservation_id=res.reservation_id) }}" class="row g-2 align-items-end mt-2">
+      <div class="col-md-8">
+        <label class="form-label small fw-semibold">Link an Existing Flight Leg</label>
+        <select name="leg_id" class="form-select" required>
+          <option value="">Choose a flight leg...</option>
+          {% for l in available_legs %}
+            <option value="{{ l.leg_id }}">Leg #{{ l.leg_id }} — {{ l.flight_number }} ({{ l.origin_airport_code }} &rarr; {{ l.destination_airport_code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">+ Add Flight Leg Link</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Payments Section -->
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h2 class="h5 mb-0">Linked Payments</h2>
+  </div>
+  <div class="card-body">
+    <table class="table table-sm align-middle">
+      <thead class="table-light">
+        <tr><th>Payment ID</th><th>Status</th><th>Date (UTC)</th><th>Amount</th><th>Shared?</th><th class="text-end">Unlink</th></tr>
+      </thead>
+      <tbody>
+        {% for p in linked_payments %}
+        <tr>
+          <td>#{{ p.payment_id }}</td>
+          <td><span class="badge bg-info text-dark">{{ p.payment_status_code }}</span></td>
+          <td>{{ p.payment_date_utc }}</td>
+          <td class="fw-semibold">${{ p.payment_amount }}</td>
+          <td>{{ 'Shared (' ~ p.shared_count ~ ' reservations)' if p.shared_count > 1 else 'Single reservation' }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('reservation_remove_payment', reservation_id=res.reservation_id, payment_id=p.payment_id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-warning">Remove Link</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted text-center">No payments linked yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="row g-4 mt-2">
+      <div class="col-md-6">
+        <form method="post" action="{{ url_for('reservation_add_payment', reservation_id=res.reservation_id) }}" class="border rounded p-3 bg-light">
+          <h3 class="h6">Link an Existing Payment</h3>
+          <div class="mb-2">
+            <select name="payment_id" class="form-select" required>
+              <option value="">Choose an existing payment...</option>
+              {% for p in available_payments %}
+                <option value="{{ p.payment_id }}">#{{ p.payment_id }} — ${{ p.payment_amount }} ({{ p.payment_status_code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm">+ Link Existing Payment</button>
+        </form>
+      </div>
+      <div class="col-md-6">
+        <form method="post" action="{{ url_for('reservation_create_and_link_payment', reservation_id=res.reservation_id) }}" class="border rounded p-3 bg-light">
+          <h3 class="h6">Create &amp; Link New Payment (Transactional)</h3>
+          <div class="row g-2 mb-2">
+            <div class="col-4">
+              <select name="payment_status_code" class="form-select form-select-sm" required>
+                {% for s in reference_codes.payment_status_code %}
+                  <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <input type="number" step="0.01" min="0.01" name="payment_amount" class="form-control form-control-sm" placeholder="Amount ($)" required>
+            </div>
+            <div class="col-4">
+              <input type="datetime-local" name="payment_date_utc" class="form-control form-control-sm" value="2026-06-15T12:00" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm">+ Create &amp; Link Payment</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Reservation — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Reservation #' ~ item.reservation_id if mode == 'edit' else 'Create Reservation' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Main Passenger *</label>
+      <select name="main_passenger_id" class="form-select" required>
+        {% for p in pax_choices %}
+          <option value="{{ p.passenger_id }}" {% if item and (item.main_passenger_id|string) == (p.passenger_id|string) %}selected{% endif %}>
+            #{{ p.passenger_id }} — {{ p.first_name }} {{ p.last_name }} ({{ p.email_address }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Booking Agent (optional — leave blank for Direct Booking)</label>
+      <select name="booking_agent_id" class="form-select">
+        <option value="">Direct Booking (No Agent)</option>
+        {% for a in agent_choices %}
+          <option value="{{ a.agent_id }}" {% if item and item.booking_agent_id and (item.booking_agent_id|string) == (a.agent_id|string) %}selected{% endif %}>
+            #{{ a.agent_id }} — {{ a.agent_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Reservation Status *</label>
+      <select name="reservation_status_code" class="form-select" required>
+        {% for c in reference_codes.reservation_status_code %}
+          <option value="{{ c }}" {% if item and item.reservation_status_code == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Ticket Type *</label>
+      <select name="ticket_type_code" class="form-select" required>
+        {% for c in reference_codes.ticket_type_code %}
+          <option value="{{ c }}" {% if item and item.ticket_type_code == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Travel Class *</label>
+      <select name="travel_class_code" class="form-select" required>
+        {% for c in reference_codes.travel_class_code %}
+          <option value="{{ c }}" {% if item and item.travel_class_code == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Creation Date/Time (UTC) *</label>
+      <input type="datetime-local" name="created_at_utc" class="form-control" required
+             value="{{ item.created_at_utc|dt_input if item and item.created_at_utc is not string else (item.created_at_utc if item else '2026-06-15T10:00') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Party Size (must be &gt; 0) *</label>
+      <input type="number" min="1" name="party_size" class="form-control" required value="{{ item.party_size if item else 1 }}">
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Reservation</button>
+    <a href="{{ url_for('reservations') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

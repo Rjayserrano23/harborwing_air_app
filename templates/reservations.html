@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Reservations — HarborWing Air{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Reservations</h1>
+  <a href="{{ url_for('reservation_new') }}" class="btn btn-primary">+ New Reservation</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by reservation ID or passenger name...">
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All Statuses</option>
+      {% for s in reference_codes.reservation_status_code %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    {% if q or status %}<a href="{{ url_for('reservations') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>ID</th><th>Main Passenger</th><th>Booking Agent</th><th>Status</th><th>Ticket / Class</th><th>Party</th><th>Created (UTC)</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('reservation_detail', reservation_id=r.reservation_id) }}" class="fw-bold">#{{ r.reservation_id }}</a></td>
+        <td>{{ r.passenger_name }}</td>
+        <td>{{ r.agent_name }}</td>
+        <td><span class="badge bg-primary">{{ r.reservation_status_code }}</span></td>
+        <td>{{ r.ticket_type_code }} / {{ r.travel_class_code }}</td>
+        <td>{{ r.party_size }}</td>
+        <td>{{ r.created_at_utc }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('reservation_detail', reservation_id=r.reservation_id) }}" class="btn btn-sm btn-outline-info">View</a>
+          <a href="{{ url_for('reservation_edit', reservation_id=r.reservation_id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{{ url_for('reservation_delete', reservation_id=r.reservation_id) }}" class="d-inline" onsubmit="return confirm('Delete reservation #{{ r.reservation_id }}?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted py-4">No reservations found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

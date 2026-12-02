@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Schedule — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Schedule ' ~ item.flight_number if mode == 'edit' else 'Create Flight Schedule' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Flight Number *</label>
+      <input name="flight_number" class="form-control text-uppercase" required {% if mode == 'edit' %}readonly{% endif %}
+             value="{{ item.flight_number if item else '' }}" placeholder="e.g. HW999">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Airline Code *</label>
+      <select name="airline_code" class="form-select" required>
+        {% for c in reference_codes.airline_code %}
+          <option value="{{ c }}" {% if item and item.airline_code == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Usual Aircraft Type *</label>
+      <select name="usual_aircraft_type_code" class="form-select" required>
+        {% for c in reference_codes.aircraft_type_code %}
+          <option value="{{ c }}" {% if item and item.usual_aircraft_type_code == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Origin Airport *</label>
+      <select name="origin_airport_code" class="form-select" required>
+        {% for a in airport_choices %}
+          <option value="{{ a.airport_code }}" {% if item and item.origin_airport_code == a.airport_code %}selected{% endif %}>
+            {{ a.airport_code }} — {{ a.airport_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Destination Airport *</label>
+      <select name="destination_airport_code" class="form-select" required>
+        {% for a in airport_choices %}
+          <option value="{{ a.airport_code }}" {% if item and item.destination_airport_code == a.airport_code %}selected{% endif %}>
+            {{ a.airport_code }} — {{ a.airport_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Scheduled Departure (UTC) *</label>
+      <input type="datetime-local" name="scheduled_departure_utc" class="form-control" required
+             value="{{ item.scheduled_departure_utc|dt_input if item and item.scheduled_departure_utc is not string else (item.scheduled_departure_utc if item else '') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Scheduled Arrival (UTC) *</label>
+      <input type="datetime-local" name="scheduled_arrival_utc" class="form-control" required
+             value="{{ item.scheduled_arrival_utc|dt_input if item and item.scheduled_arrival_utc is not string else (item.scheduled_arrival_utc if item else '') }}">
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Schedule</button>
+    <a href="{{ url_for('schedules') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

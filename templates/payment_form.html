@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} Payment — HarborWing Air{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Edit Payment #' ~ item.payment_id if mode == 'edit' else 'Create Payment' }}</h1>
+<form method="post" class="card p-4 shadow-sm bg-white">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Payment Status *</label>
+      <select name="payment_status_code" class="form-select" required>
+        {% for s in reference_codes.payment_status_code %}
+          <option value="{{ s }}" {% if item and item.payment_status_code == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Payment Date/Time (UTC) *</label>
+      <input type="datetime-local" name="payment_date_utc" class="form-control" required
+             value="{{ item.payment_date_utc|dt_input if item and item.payment_date_utc is not string else (item.payment_date_utc if item else '') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Amount ($) *</label>
+      <input type="number" step="0.01" min="0.01" name="payment_amount" class="form-control" required value="{{ item.payment_amount if item else '' }}">
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save Payment</button>
+    <a href="{{ url_for('payments') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
